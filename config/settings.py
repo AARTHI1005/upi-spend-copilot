@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+import os
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -20,12 +21,24 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-%vp-ytp@6oh3f3b0g3vd^al=r!pq2onla2ocg^sw$g&2c$9tyk'
+# Reads DJANGO_SECRET_KEY from the environment when set; otherwise falls back to the
+# original development key so local behaviour is unchanged. Set your own key before
+# deploying anywhere (this default key is public in the Git history).
+SECRET_KEY = os.environ.get(
+    'DJANGO_SECRET_KEY',
+    'django-insecure-%vp-ytp@6oh3f3b0g3vd^al=r!pq2onla2ocg^sw$g&2c$9tyk',
+)
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+# Defaults stay the same as before (DEBUG on, no extra hosts); override with
+# DJANGO_DEBUG=False and DJANGO_ALLOWED_HOSTS=example.com,www.example.com when deploying.
+DEBUG = os.environ.get('DJANGO_DEBUG', 'True').lower() in ('1', 'true', 'yes')
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.environ.get('DJANGO_ALLOWED_HOSTS', '').split(',')
+    if host.strip()
+]
 
 
 # Application definition
@@ -123,6 +136,11 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 
+# The project keeps its shared CSS/JS in <project>/static (e.g. static/css/theme.css).
+# Without this line Django's staticfiles finder cannot see that folder and the
+# theme stylesheet returns 404.
+STATICFILES_DIRS = [BASE_DIR / 'static']
+
 MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
@@ -135,3 +153,8 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+# Login behaviour
+LOGIN_URL = "login"
+LOGIN_REDIRECT_URL = "overview"
+LOGOUT_REDIRECT_URL = "login"

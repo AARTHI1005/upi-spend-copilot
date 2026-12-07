@@ -53,7 +53,14 @@ class CategoryRule(models.Model):
         constraints = [
             models.UniqueConstraint(
                 fields=["user", "keyword"], name="unique_rule_keyword_per_user"
-            )
+            ),
+            # Databases treat NULL values as different from each other, so the rule
+            # above does not stop duplicate GLOBAL rules (user empty). This one does.
+            models.UniqueConstraint(
+                fields=["keyword"],
+                condition=Q(user__isnull=True),
+                name="unique_global_rule_keyword",
+            ),
         ]
 
     def __str__(self):

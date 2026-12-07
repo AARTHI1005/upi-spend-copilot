@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · UPI Spend Copilot{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h1 class="h3 page-title mb-1">{{ title }}</h1>
+</div>
+
+<div class="card-glass p-4 p-md-5 text-center">
+  <div class="stat-icon icon-purple mx-auto mb-3" style="width:64px;height:64px;font-size:1.8rem;">
+    <i class="bi {{ icon }}"></i>
+  </div>
+  <span class="coming-badge mb-3">Coming in {{ stage }}</span>
+  <p class="text-secondary mx-auto mt-3 mb-0" style="max-width: 520px;">{{ description }}</p>
+</div>
+{% endblock %}
